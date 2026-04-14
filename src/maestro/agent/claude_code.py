@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from maestro.agent.events import AgentEvent, normalize_events, _is_user_input_required
-from maestro.agent.headless import TurnResult
+from maestro.agent.base import TurnResult
 from maestro.workflow.config import ClaudeCodeConfig
 
 log = logging.getLogger(__name__)

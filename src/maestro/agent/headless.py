@@ -14,12 +14,12 @@ import shutil
 import subprocess
 import threading
 import time
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
 import httpx
 
+from maestro.agent.base import TurnResult
 from maestro.agent.events import AgentEvent, normalize_event, _is_user_input_required
 from maestro.workflow.config import CursorConfig
 
@@ -28,15 +28,6 @@ log = logging.getLogger(__name__)
 
 class HeadlessError(RuntimeError):
     """Raised when the headless agent fails critically."""
-
-
-@dataclass(frozen=True)
-class TurnResult:
-    session_id: str
-    duration_ms: int
-    success: bool
-    output_text: str
-    error: str | None = None
 
 
 class HeadlessRunner:
