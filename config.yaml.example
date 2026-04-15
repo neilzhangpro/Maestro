@@ -1,0 +1,141 @@
+# ──────────────────────────────────────────────────────────────
+# Maestro — Full Configuration Reference
+# ──────────────────────────────────────────────────────────────
+#
+# This file documents every configuration key recognised by
+# Maestro's workflow config loader (src/maestro/workflow/config.py).
+#
+# Usage:
+#   1. Copy this file into your WORKFLOW.md front-matter block, or
+#      use it as a reference when editing the --- YAML section.
+#   2. Set real values (especially API keys via environment variables).
+#   3. Choose your backend: 'cursor' or 'claude_code'.
+#
+# Environment variables can be referenced with $VAR or ${VAR} syntax
+# and are expanded at load time.
+# ──────────────────────────────────────────────────────────────
+
+# Execution backend — which coding agent to use.
+# Valid values: 'cursor' | 'claude_code'
+backend: claude_code
+
+# ── Tracker (Linear) ─────────────────────────────────────────
+tracker:
+  kind: linear                              # Only 'linear' is supported today
+  api_key: $LINEAR_API_KEY                  # Or set LINEAR_API_KEY in .env
+  endpoint: https://api.linear.app/graphql
+  project_slug: ""
+  team_id: ""                               # Linear team UUID (optional)
+  assignee: ""                              # Filter by assignee (optional)
+  active_states:
+    - Todo
+    - In Progress
+  terminal_states:
+    - Done
+    - Cancelled
+    - Closed
+  handoff_states:
+    - Human Review
+  timeout_s: 30
+
+# ── Polling ───────────────────────────────────────────────────
+polling:
+  interval_ms: 30000                        # How often to poll Linear (ms)
+
+# ── Workspace ─────────────────────────────────────────────────
+workspace:
+  root: $MAESTRO_WORKSPACE_ROOT             # Per-issue directories live here
+
+# ── Hooks ─────────────────────────────────────────────────────
+# Shell scripts executed at workspace lifecycle events.
+# Backend-specific hooks override the generic ones when that backend is active.
+hooks:
+  after_create: ""                          # Runs after workspace directory is created
+  before_run: ""                            # Runs before each agent turn
+  after_run: ""                             # Runs after each agent turn
+  before_remove: ""                         # Runs before workspace cleanup
+  timeout_ms: 60000                         # Hook execution timeout
+  # Claude Code-specific overrides (used when backend: claude_code)
+  claude_code_after_create: ""
+  claude_code_before_run: ""
+  claude_code_after_run: ""
+  claude_code_before_remove: ""
+
+# ── Cursor Backend ────────────────────────────────────────────
+# Used when backend: cursor
+cursor:
+  command: agent                            # Cursor CLI sub-command
+  model: ""                                 # Model override (empty = default)
+  plan_model: ""                            # Planning model override
+  sandbox: disabled                         # Sandbox mode
+  force: true                               # --force flag
+  trust: true                               # --trust flag
+  approve_mcps: true                        # Auto-approve MCP servers
+  turn_timeout_ms: 3600000                  # Max time per turn (1 hour)
+  stall_timeout_ms: 300000                  # Kill if no output for 5 min
+  api_key: $CURSOR_API_KEY                  # Or set CURSOR_API_KEY in .env
+
+# ── Claude Code Backend ──────────────────────────────────────
+# Used when backend: claude_code
+claude_code:
+  command: claude                            # Path or name of the claude CLI
+  model: ""                                 # Model override (e.g. 'claude-sonnet-4-20250514')
+  plan_model: ""                            # Planning model override
+  api_key: $ANTHROPIC_API_KEY               # Or set ANTHROPIC_API_KEY in .env
+  skip_permissions: false                   # Bypass Claude Code permission prompts
+  allowed_tools:                            # Tools the agent may use
+    - Bash
+    - Read
+    - Write
+    - Edit
+    - MultiEdit
+    - Glob
+    - Grep
+    - LS
+    - TodoRead
+    - TodoWrite
+  max_turns_per_invocation: 0               # 0 = unlimited
+  max_budget_usd: 0.0                       # 0 = no budget cap
+  append_system_prompt: ""                  # Extra text appended to system prompt
+  turn_timeout_ms: 3600000                  # Max time per turn (1 hour)
+  stall_timeout_ms: 300000                  # Kill if no output for 5 min
+
+# ── Agent Orchestration ──────────────────────────────────────
+agent:
+  auto_dispatch: false                      # Automatically start agents for new issues
+  max_concurrent_agents: 10                 # Global concurrency limit
+  max_turns: 3                              # Max multi-turn iterations per issue
+  max_retry_backoff_ms: 300000              # Backoff ceiling on retries
+  max_concurrent_agents_by_state: {}        # Per-state concurrency limits
+
+# ── Server ────────────────────────────────────────────────────
+server:
+  port: 18080                               # HTTP / WebSocket port
+
+# ── GitHub Integration ────────────────────────────────────────
+github:
+  token: $GITHUB_TOKEN                      # Or set GITHUB_TOKEN in .env
+  owner: $GITHUB_OWNER
+  repo: $GITHUB_REPO
+  ci_watch_states:                          # Issue states that trigger CI watching
+    - In Review
+  ci_poll_interval_ms: 60000                # CI status polling interval
+  ci_max_wait_ms: 1800000                   # Max wait for CI completion (30 min)
+  ci_pass_target_state: Done                # Issue state on CI pass
+  ci_fail_target_state: In Progress         # Issue state on CI failure
+
+# ── RTK Token Optimisation ────────────────────────────────────
+rtk:
+  enabled: false                            # Enable RTK for Bash-heavy workflows
+  mode: hook                                # 'hook' or 'inline'
+  binary: rtk                               # Path to the rtk binary
+
+# ── Skill Evolution ───────────────────────────────────────────
+evolution:
+  enabled: false                            # Enable self-evolution loop
+  min_runs_between: 10                      # Min successful runs between cycles
+  min_interval_minutes: 60                  # Min minutes between cycles
+  max_addendum_tokens: 500                  # Soft cap on addendum length
+  max_new_skills_per_cycle: 2               # Max new Skills per cycle
+  min_pattern_occurrences: 3                # Min pattern occurrences for candidacy
+  auto_apply: false                         # true = skip human review of new Skills
