@@ -317,8 +317,8 @@ def _create_runner(config: "ServiceConfig"):
     if config.backend == "claude_code" and config.claude_code:
         from maestro.agent.claude_code import ClaudeCodeRunner
         return ClaudeCodeRunner(config.claude_code)
-    from maestro.agent.headless import HeadlessRunner
-    return HeadlessRunner(config.cursor)
+    from maestro.agent.cursor_agent import CursorAgent
+    return CursorAgent(config.cursor).runner
 
 
 # ---------------------------------------------------------------------------

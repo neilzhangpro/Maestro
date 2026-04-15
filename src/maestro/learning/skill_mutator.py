@@ -1,7 +1,7 @@
 """SkillMutator — agent-driven Skill patch and Experience generation.
 
 Rather than calling an LLM API directly, this module re-uses the *already
-configured* agent runner (either :class:`HeadlessRunner` for Cursor or
+configured* agent runner (either :class:`CursorAgent` for Cursor or
 :class:`ClaudeCodeRunner` for Claude Code).  No additional API key is required.
 
 Mechanism — Evolution Workspace
@@ -54,6 +54,7 @@ from maestro.learning.flow_distiller import FlowPattern
 if TYPE_CHECKING:
     from maestro.agent.headless import HeadlessRunner
     from maestro.agent.claude_code import ClaudeCodeRunner
+    from maestro.agent.cursor_agent import CursorAgent
 
 log = logging.getLogger(__name__)
 

@@ -61,7 +61,7 @@ def run_once(
     ),
 ) -> None:
     """Run a single issue through the Cursor agent (one-shot mode)."""
-    from maestro.agent.headless import HeadlessRunner
+    from maestro.agent.cursor_agent import CursorAgent
     from maestro.linear.models import Issue
     from maestro.workflow.config import ConfigError, ServiceConfig
     from maestro.workflow.loader import WorkflowLoadError, load_workflow
@@ -111,7 +111,7 @@ def run_once(
         from maestro.agent.claude_code import ClaudeCodeRunner
         runner = ClaudeCodeRunner(config.claude_code)
     else:
-        runner = HeadlessRunner(config.cursor)
+        runner = CursorAgent(config.cursor).runner
 
     result = runner.run_turn(
         workspace=workspace.path,

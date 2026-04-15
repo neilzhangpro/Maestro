@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Callable
 
 from maestro.agent.events import AgentEvent
-from maestro.agent.headless import HeadlessRunner
+from maestro.agent.cursor_agent import CursorAgent
 from maestro.learning.flow_recorder import FlowRecord, FlowRecorder, FlowStep
 from maestro.learning.recorder import RunRecord, RunRecorder
 from maestro.linear.client import LinearClient
@@ -68,7 +68,8 @@ class Worker:
             from maestro.agent.claude_code import ClaudeCodeRunner
             self._runner = ClaudeCodeRunner(config.claude_code)
         else:
-            self._runner = HeadlessRunner(config.cursor)
+            self._agent = CursorAgent(config.cursor)
+            self._runner = self._agent.runner
         _store = config.workspace.root / ".maestro"
         self._recorder = RunRecorder(_store)
         self._flow_recorder = FlowRecorder(_store)
