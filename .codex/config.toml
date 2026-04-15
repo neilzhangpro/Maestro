@@ -1,0 +1,11 @@
+[mcp_servers.novie]
+command = "python"
+args = ["-m", "mcp_server.server"]
+[mcp_servers.novie.env]
+PLATFORM_URL = "http://localhost:8000"
+tool_timeout_sec = 60
+
+[mcp_servers.gitnexus]
+command = "npx"
+args = ["-y", "gitnexus@latest", "mcp"]
+tool_timeout_sec = 120

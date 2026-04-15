@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "novie": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "-m",
+        "mcp_server.server"
+      ],
+      "env": {
+        "PLATFORM_URL": "http://localhost:8000"
+      }
+    },
+    "gitnexus": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "gitnexus@latest",
+        "mcp"
+      ]
+    }
+  }
+}

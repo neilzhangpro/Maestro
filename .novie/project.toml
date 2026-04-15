@@ -1,0 +1,3 @@
+[project]
+repo_url = "https://github.com/neilzhangpro/Maestro"
+branch = "feature/claude-code-support"
